@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://lh3.googleusercontent.com https://images.openai.com https://cdn.auth0.com https://s.gravatar.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Codex Switchboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="renderer.js"></script>
+</head>
+<body>
+  <header class="titlebar" id="titlebar">
+    <div class="traffic">
+      <button class="traffic-close" data-control="close"></button>
+      <button class="traffic-min" data-control="minimize"></button>
+      <button class="traffic-max" data-control="maximize"></button>
+    </div>
+    <div class="title-text">Codex Switchboard</div>
+    <div class="title-version" id="version"></div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main id="main"></main>
+  </div>
+  <dialog id="dialog"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

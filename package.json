@@ -1,0 +1,46 @@
+{
+  "name": "codex-switchboard",
+  "productName": "Codex Switchboard",
+  "version": "1.1.2",
+  "description": "A local account switcher for Codex on Windows",
+  "author": "Codex Switchboard contributors",
+  "license": "MIT",
+  "private": true,
+  "main": "main.cjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "check": "node --check main.cjs && node --check codex.cjs && node --check windows.cjs && node --check preload.cjs && node --check renderer.js && node --check scripts/checksum.cjs",
+    "build": "electron-builder --win portable --x64 --publish never && node scripts/checksum.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.mortovich.codexswitchboard",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "codex.cjs",
+      "windows.cjs",
+      "preload.cjs",
+      "index.html",
+      "renderer.js",
+      "style.css",
+      "switchboard.ico",
+      "LICENSE"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "switchboard.ico",
+      "artifactName": "build.exe"
+    }
+  }
+}
