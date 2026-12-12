@@ -3,8 +3,11 @@ const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs/promises');
 const { atomicWrite, optionalRead, authProfile, extractLimits, CodexServer } = require('./codex.cjs');
-const { codexExecutable, storeCodexDirectory, closeCodexDesktop, openCodexDesktop } = require('./windows.cjs');
+const linux = process.platform === 'linux';
+const { codexExecutable, findCodexDesktop, closeCodexDesktop, openCodexDesktop } = require(linux ? './linux.cjs' : './windows.cjs');
 const { version, productName } = require('./package.json');
+
+if (linux) app.setDesktopName('io.github.mortovich.codexswitchboard.desktop');
 
 const demo = process.argv.includes('--demo');
 const activeHome = path.resolve(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'));
@@ -45,7 +48,9 @@ async function save() {
 }
 
 function vault() {
-  if (!safeStorage.isEncryptionAvailable()) throw new Error('vaultUnavailable');
+  if (!safeStorage.isEncryptionAvailable() || (linux && safeStorage.getSelectedStorageBackend() === 'basic_text')) {
+    throw new Error('vaultUnavailable');
+  }
 }
 
 async function readActive(checkStore = false) {
@@ -59,6 +64,7 @@ async function readActive(checkStore = false) {
 
 function storeProfile(meta, raw) {
   vault();
+  const encrypted = safeStorage.encryptString(raw.toString()).toString('base64');
   let profile = data.profiles.find(row => row.id === meta.id);
   if (!profile) {
     profile = { kind: 'personal', note: '', limits: {}, ...meta };
@@ -66,7 +72,7 @@ function storeProfile(meta, raw) {
   } else {
     Object.assign(profile, meta, { picture: meta.picture || profile.picture });
   }
-  profile.credential = safeStorage.encryptString(raw.toString()).toString('base64');
+  profile.credential = encrypted;
   return profile;
 }
 
@@ -85,7 +91,8 @@ async function state() {
   const active = demo ? data.activeId : authProfile(await readActive())?.id;
   const text = await optionalRead(log);
   return {
-    demo, language: data.language, glassStyle: data.glassStyle || 'clear', version, activeId: active,
+    demo, linux, language: data.language, glassStyle: data.glassStyle || 'clear', version, activeId: active,
+    desktopInstalled: !linux || Boolean(await findCodexDesktop()),
     imported: data.profiles.some(row => row.id === active),
     profiles: data.profiles.map(({ credential: _credential, ...profile }) => profile),
     logs: (text?.toString() || '').trim().split('\n').filter(Boolean).slice(-80).reverse()
@@ -193,7 +200,7 @@ async function switchSession(next) {
   if (previous && !active) throw new Error('noSession');
   if (active?.id === next.id) return;
 
-  const desktop = await storeCodexDirectory().catch(() => { throw new Error('desktopCloseFailed'); });
+  const desktop = await findCodexDesktop().catch(() => { throw new Error('desktopCloseFailed'); });
   const wasRunning = desktop ? await closeCodexDesktop(desktop) : false;
   try {
     const raw = await readActive(true);
@@ -209,12 +216,12 @@ async function switchSession(next) {
     await atomicWrite(activeFile, replacement);
     if (authProfile(await readActive())?.id !== next.id) throw new Error('sessionChanged');
   } catch (error) {
-    if (wasRunning) await openCodexDesktop().catch(() => logEvent('desktop.reopen_failed'));
+    if (wasRunning) await openCodexDesktop(desktop, activeHome).catch(() => logEvent('desktop.reopen_failed'));
     throw error;
   }
   await logEvent('account.activated');
   if (desktop) {
-    try { await openCodexDesktop(); }
+    try { await openCodexDesktop(desktop, activeHome); }
     catch {
       await logEvent('desktop.reopen_failed');
       return { reopenFailed: true };
@@ -311,7 +318,7 @@ const actions = {
     if (await shell.openPath(log)) throw new Error('logOpenFailed');
   },
   async openCodex() {
-    await openCodexDesktop();
+    await openCodexDesktop(linux ? await findCodexDesktop() : undefined, activeHome);
   }
 };
 
@@ -319,7 +326,7 @@ function register() {
   for (const [name, action] of Object.entries(actions)) {
     ipcMain.handle('switchboard:' + name, async (event, arg) => {
       if (event.sender !== window?.webContents || event.senderFrame !== window.webContents.mainFrame) return { error: 'operationFailed' };
-      const writing = !['state', 'openLog', 'openCodex'].includes(name);
+      const writing = !['state', 'openLog'].includes(name);
       if (writing && busy) return { error: 'busy' };
       if (writing) busy = true;
       try {
@@ -356,13 +363,13 @@ else {
     const saved = await optionalRead(db);
     data = saved ? JSON.parse(saved) : demo ? exampleData() : { language: 'ru', profiles: [] };
     register();
-    const acrylic = Number(process.getSystemVersion().split('.')[2]) >= 22621;
+    const acrylic = process.platform === 'win32' && Number(process.getSystemVersion().split('.')[2]) >= 22621;
     nativeTheme.themeSource = 'dark';
     window = new BrowserWindow({
       width: 1320, height: 900, minWidth: 850, minHeight: 610, frame: false,
       backgroundMaterial: acrylic ? 'acrylic' : 'none',
       backgroundColor: acrylic ? '#00000000' : '#202126', show: false, title: productName,
-      icon: path.join(__dirname, 'switchboard.ico'),
+      icon: path.join(__dirname, linux ? 'linux/switchboard.png' : 'switchboard.ico'),
       webPreferences: { preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false }
     });
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));

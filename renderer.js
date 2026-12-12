@@ -83,6 +83,29 @@ const words = {
   }
 };
 
+const linuxWords = {
+  ru: {
+    switchText: 'Switchboard закроет ChatGPT Desktop и откроет его с выбранным аккаунтом. Сначала завершите текущие задачи в ChatGPT и Codex.',
+    switchCliText: 'Сначала завершите работу Codex CLI. После переключения откройте его заново, чтобы использовать выбранный аккаунт.',
+    desktopCloseFailed: 'Не удалось закрыть ChatGPT Desktop. Выйдите из приложения и повторите переключение.',
+    codexText: 'Открыть ChatGPT Desktop с Codex.',
+    codexCliText: 'Запустить Codex CLI в терминале Ptyxis.',
+    codexMissing: 'Codex CLI не найден. Установите Codex CLI или ChatGPT Desktop.',
+    vaultUnavailable: 'Системное хранилище паролей недоступно. Разблокируйте GNOME Keyring и повторите попытку.',
+    glassText: 'Измените прозрачность панелей интерфейса.'
+  },
+  en: {
+    switchText: 'Switchboard will close ChatGPT Desktop and open it with the selected account. Finish your active ChatGPT and Codex tasks first.',
+    switchCliText: 'Quit Codex CLI first. After switching accounts, open it again to use the selected account.',
+    desktopCloseFailed: 'ChatGPT Desktop could not be closed. Quit the app and try switching again.',
+    codexText: 'Open ChatGPT Desktop with Codex.',
+    codexCliText: 'Launch Codex CLI in the Ptyxis terminal.',
+    codexMissing: 'Codex CLI could not be found. Install Codex CLI or ChatGPT Desktop.',
+    vaultUnavailable: 'The system password store is unavailable. Unlock GNOME Keyring and try again.',
+    glassText: 'Adjust the transparency of the interface panels.'
+  }
+};
+
 const strokes = {
   brand: '<path d="m3 8 4 4-4 4m9 1h8M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/>',
   accounts: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M6 16c0-3 6-3 6 0m3-6h3m-3 4h3"/>',
@@ -103,7 +126,7 @@ function icon(name, size = 17, extra = '') {
   return '<svg class="' + extra + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + strokes[name] + '</svg>';
 }
 
-const t = key => words[model.language][key] || words.en[key] || key;
+const t = key => (model.linux && linuxWords[model.language]?.[key]) || words[model.language][key] || words.en[key] || key;
 const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const title = profile => profile.label || profile.name || profile.email || t('profile');
 const date = (value, options) => new Intl.DateTimeFormat(model.language, options).format(value);
@@ -189,7 +212,7 @@ function settings() {
     '<div class="setting"><div><strong>' + safe(t('language')) + '</strong><p class="muted">' + safe(t('languageText')) +
     '</p></div><select id="language" aria-label="' + safe(t('language')) + '"><option value="ru"' + (model.language === 'ru' ? ' selected' : '') +
     '>Русский</option><option value="en"' + (model.language === 'en' ? ' selected' : '') + '>English</option></select></div>' +
-    '<div class="setting"><div><strong>Codex</strong><p class="muted">' + safe(t('codexText')) + '</p></div>' + button('openCodex', 'external', 'openCodex') + '</div></div>';
+    '<div class="setting"><div><strong>Codex</strong><p class="muted">' + safe(t(model.linux && !model.desktopInstalled ? 'codexCliText' : 'codexText')) + '</p></div>' + button('openCodex', 'external', 'openCodex') + '</div></div>';
 }
 
 function logs() {
@@ -279,7 +302,8 @@ const handlers = {
   openLog() { return run('openLog'); },
   openCodex() { modal.close(); return run('openCodex'); },
   askSwitch(id) {
-    showDialog('switchTitle', model.demo ? '' : copy('switchText'),
+    const text = model.linux && !model.desktopInstalled ? 'switchCliText' : 'switchText';
+    showDialog('switchTitle', model.demo ? '' : copy(text),
       cancel() + button('activate', 'arrow', 'activate', 'data-id="' + safe(id) + '"', 'primary'));
   },
   async activate(id) {

@@ -1,12 +1,35 @@
 # Codex Switchboard
 
-Локальный переключатель аккаунтов Codex для Windows x64. Добавляйте свои профили, смотрите остаток лимитов и переключайте сеанс с автоматическим перезапуском Codex.
+Локальный переключатель аккаунтов Codex для Windows x64 и CachyOS (Arch Linux x86_64). Добавляйте свои профили, смотрите остаток лимитов и переключайте сеанс Codex.
 
-**[Скачать build.exe](https://github.com/mortovich/codex-switchboard/releases/latest/download/build.exe)** · [Релизы и контрольные суммы](https://github.com/mortovich/codex-switchboard/releases)
+**[Windows x64](https://github.com/mortovich/codex-switchboard/releases/latest/download/build.exe)** · **[CachyOS / Arch Linux x86_64](https://github.com/mortovich/codex-switchboard/releases/latest)** · [Все релизы](https://github.com/mortovich/codex-switchboard/releases)
 
 ![Главный экран Codex Switchboard с демонстрационными аккаунтами](preview.png)
 
-## Запуск
+## CachyOS и Arch Linux
+
+Для запуска нужны `electron42` и системное хранилище паролей, например GNOME Keyring. Switchboard находит `codex` в `PATH` или использует CLI из пакета `chatgpt-desktop-bin`.
+
+Скачайте файл `.pkg.tar.zst` из [последнего релиза](https://github.com/mortovich/codex-switchboard/releases/latest) и установите его из папки загрузок:
+
+```sh
+sudo pacman -U ./codex-switchboard-1.2.0-1-x86_64.pkg.tar.zst
+```
+
+Из папки проекта можно запустить Switchboard или добавить его в меню приложений текущего пользователя:
+
+```sh
+sh linux/launch
+sh scripts/install-linux.sh
+```
+
+После установки найдите **Codex Switchboard** в меню приложений. Для запуска с демонстрационными аккаунтами выполните `sh linux/launch --demo`. Команда `makepkg` собирает пакет для Arch Linux.
+
+При переключении профиля Switchboard перезапускает ChatGPT Desktop из `chatgpt-desktop-bin`. Завершите задачи в ChatGPT и Codex перед переключением. При работе через отдельный Codex CLI закройте его до переключения и запустите снова после. Кнопка **Открыть Codex** запускает ChatGPT Desktop или открывает CLI в установленном Ptyxis.
+
+Switchboard использует файловый сеанс `$CODEX_HOME/auth.json`, по умолчанию `~/.codex/auth.json`. Данные Switchboard находятся в `~/.config/Codex Switchboard/switchboard` или в соответствующей папке `$XDG_CONFIG_HOME`. Данные входа в сохранённых профилях защищает системное хранилище паролей.
+
+## Windows
 
 1. Скачайте и запустите `build.exe`. Установка не нужна. Для входа и обновления лимитов понадобится Codex из Microsoft Store или Codex CLI.
 2. Выберите **Добавить аккаунт**. Можно войти через ChatGPT или сохранить текущий файловый сеанс Codex.
@@ -41,6 +64,6 @@ Get-FileHash .\build.exe -Algorithm SHA256
 
 ## English
 
-Codex Switchboard is an unofficial Windows x64 desktop utility for managing local Codex profiles, checking rate limits, and restarting Codex after a profile switch. Download `build.exe` from [Releases](https://github.com/mortovich/codex-switchboard/releases) or build it locally with the commands above.
+Codex Switchboard is an unofficial desktop utility for managing local Codex profiles and checking rate limits. On Windows x64, download `build.exe` from [Releases](https://github.com/mortovich/codex-switchboard/releases). On CachyOS or Arch Linux x86_64, run `sh linux/launch` with `electron42` installed, or run `makepkg` to build the Arch package.
 
 [MIT License](LICENSE) · [Сообщить об уязвимости](SECURITY.md) · [Инструкция для релизов](RELEASING.md)

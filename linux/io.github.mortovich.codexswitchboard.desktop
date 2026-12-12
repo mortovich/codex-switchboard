@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Codex Switchboard
+Comment=Manage local Codex accounts and usage limits
+Comment[ru]=Переключение аккаунтов Codex и просмотр лимитов
+Exec=codex-switchboard
+Icon=io.github.mortovich.codexswitchboard
+Terminal=false
+StartupNotify=true
+StartupWMClass=io.github.mortovich.codexswitchboard
+Categories=Development;

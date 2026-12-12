@@ -1,5 +1,8 @@
 /node_modules/
 /release/
+/pkg/
+/src/
+/*.pkg.tar.*
 /build.exe
 /SHA256SUMS.txt
 .env

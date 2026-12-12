@@ -211,4 +211,4 @@ async function openCodexDesktop() {
   }
 }
 
-module.exports = { codexExecutable, storeCodexDirectory, closeCodexDesktop, openCodexDesktop };
+module.exports = { codexExecutable, findCodexDesktop: storeCodexDirectory, closeCodexDesktop, openCodexDesktop };

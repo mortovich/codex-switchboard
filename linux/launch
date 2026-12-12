@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+app_dir=$(dirname "$(dirname "$(realpath -- "$0")")")
+exec electron42 "$app_dir" "$@"
